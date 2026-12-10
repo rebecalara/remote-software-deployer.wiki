@@ -84,5 +84,6 @@ Valor inválido volta ao padrão, com aviso no log.
   com um instalador de 300 MB somam 3 GB saindo do servidor.
 - **Um processo só:** a fila e as travas estão em memória. Com mais de uma instância do
   backend, teriam de ir para o banco.
-- **KPI de 10 máquinas simultâneas:** atendido por desenho; ainda falta medir com várias
-  máquinas reais ao mesmo tempo.
+- **KPI de 10 máquinas simultâneas:** atendido por desenho. No piloto de 30/11, 5 máquinas
+  reais começaram no mesmo segundo e a implantação levou 22 s, o tempo da mais lenta; ainda
+  falta medir com 10 ou mais.

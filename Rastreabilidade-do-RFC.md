@@ -108,8 +108,42 @@ observabilidade com LGPD por padrão e auditoria de segredos.
 
 | KPI | Situação |
 |---|---|
-| Pelo menos 10 máquinas simultâneas | ✅ por desenho (fila de 10, configurável até 20); falta medir com várias máquinas reais |
+| Pelo menos 10 máquinas simultâneas | ✅ por desenho (fila de 10, configurável até 20); no piloto, 5 máquinas reais começaram no mesmo segundo e a implantação levou o tempo da mais lenta (22 s), não a soma. Falta medir com 10 ou mais |
 | Resposta média abaixo de 3 s | ✅ medido (até ~0,5 s nas consultas mais pesadas) |
-| −50% no tempo de instalação | ⏳ a medir no piloto (7-Zip: 2 a 5 s numa VM) |
-| Sucesso acima de 90% | ⏳ a medir no piloto (o Dashboard já calcula a taxa de sucesso das últimas 24 h) |
-| −50% de intervenções manuais | ⏳ a medir no piloto |
+| −50% no tempo de instalação | 🟡 parcialmente medido: no piloto, 5 a 14 s por estação (MSI e EXE) e 22 s para 5 estações em paralelo. Falta a comparação com o processo atual, com uso contínuo |
+| Sucesso acima de 90% | 🟡 parcialmente medido: as falhas do piloto vieram do ambiente (máquina fora do DNS, sessão WinRM recusada pelo firewall), registradas com fase e motivo. Uma tarde de testes não basta para a taxa; o Dashboard já calcula a das últimas 24 h |
+| −50% de intervenções manuais | ⏳ a medir com uso contínuo |
+
+## Piloto numa rede real (30/11/2026)
+
+Uma tarde de testes na rede da organização que originou o projeto, em estações liberadas pela
+TI. Nomes de máquinas, contas e endereços ficam fora desta página.
+
+| Teste | Resultado |
+|---|---|
+| Inventário de uma estação | ✅ 24 programas listados |
+| Instalação EXE (Notepad++, `/S`) | ✅ Concluído em 14 s, código 0 |
+| Instalação MSI (PuTTY) | ✅ Concluído em 5 s, código 0 |
+| Desinstalação MSI a partir do inventário | ✅ Concluído em 2 s; o programa saiu do inventário |
+| 5 máquinas ao mesmo tempo | ✅ status **Parcial** em 22 s: 3 concluídas; 1 falhou na fase de DNS (nome que não existe mais no DNS) e 1 na abertura da sessão WinRM (firewall/perfil de rede). Uma falha não afetou as outras |
+| Desinstalação nas mesmas 5 máquinas | ✅ Parcial: 3 concluídas em 2 s cada; as 2 falhas se repetiram, coerentes |
+| Reinstalar um MSI já instalado | ✅ código 0 (o Windows Installer entrou em modo de manutenção); mostrou por que a conferência "já instalado" precisa voltar (ver abaixo) |
+| Histórico e exportação CSV, com e sem filtro | ✅ uma linha por máquina, com quem fez, resultado e código de saída; o CSV respeita os filtros da tela |
+
+**Achados do piloto (e o que mudou por causa deles):**
+
+- **PowerShell em modo restrito (ConstrainedLanguage)** no servidor e nas estações, imposto
+  pela organização. Os scripts da versão 1.0 usam recursos que esse modo proíbe (`class`, COM,
+  tipos .NET), e a primeira tentativa falhou antes de copiar qualquer coisa. Os scripts de
+  implantação e de inventário foram reescritos só com o que o modo permite, e os testes acima
+  rodaram com essa versão, guardada na branch `teste/modo-restrito` (experimental, sem merge).
+  A versão definitiva, com testes automatizados no modo restrito, está no [Roadmap](Roadmap).
+- **"Porta aberta" não é "WinRM pronto":** uma estação respondia na porta 5985, mas recusava
+  a sessão. O RSD registrou a falha com a mensagem do Windows, na fase certa.
+- **Ouvinte do WinRM só em IPv4:** a máquina do servidor não conseguiu ser destino de si
+  mesma, porque ao chamar o próprio nome usa IPv6. Recomendação à TI: incluir IPv6 no filtro
+  da GPO.
+- **Certificado da CA interna em SHA-1:** o Node 22 recusa. Para o piloto, o algoritmo foi
+  aceito só naquela execução; a recomendação à TI é renovar a CA com SHA-256.
+- **Máquinas no AD que não existem mais no DNS:** aparecem como "sem resposta" e falham na
+  fase de DNS, sem atrasar as outras.

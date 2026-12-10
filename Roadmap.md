@@ -2,11 +2,16 @@
 
 ## Prioridade alta
 
-1. **Piloto numa rede real** medindo os KPIs do RFC que dependem de uso: tempo de instalação,
-   taxa de sucesso e intervenções manuais.
-2. **Hardware da máquina no painel** (IP, CPU, memória, disco), por uma consulta sob demanda
+1. **Scripts compatíveis com o modo restrito do PowerShell** (achado do piloto de 30/11): levar
+   para a versão oficial os scripts validados na rede real, com testes automatizados em
+   `ConstrainedLanguage`, a conferência "MSI já instalado" pelo registro (sem COM) e a leitura
+   do ProductCode do MSI sem COM. Detalhes em [Rastreabilidade do RFC](Rastreabilidade-do-RFC).
+2. **Uso contínuo numa rede real**, depois do piloto de 30/11, medindo os KPIs do RFC que
+   dependem de uso: tempo de instalação comparado ao processo atual, taxa de sucesso e
+   intervenções manuais.
+3. **Hardware da máquina no painel** (IP, CPU, memória, disco), por uma consulta sob demanda
    (`Get-ComputerInfo`), completando o RF12.
-3. **Pacotes grandes** (suítes de escritório e de engenharia), que exigem tempo limite maior,
+4. **Pacotes grandes** (suítes de escritório e de engenharia), que exigem tempo limite maior,
    pré-requisitos e, talvez, cópia a partir de um repositório na própria rede.
 
 ## Depois
